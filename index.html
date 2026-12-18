@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reels Earn</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background-color: #0d0f14; color: #ffffff; font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="p-4 flex flex-col justify-between min-h-screen">
+
+    <!-- Header -->
+    <div class="flex justify-between items-center bg-gray-900 p-3 rounded-xl border border-gray-800 shadow-md">
+        <div class="flex items-center space-x-2">
+            <span class="text-yellow-400 text-xl"><i class="fas fa-coins"></i></span>
+            <div>
+                <p class="text-xs text-gray-400">আপনার ব্যালেন্স</p>
+                <p class="text-lg font-bold text-yellow-400"><span id="balance">0</span> Coins</p>
+            </div>
+        </div>
+        <div class="text-right">
+            <p id="username" class="text-sm font-semibold text-gray-300">ইউজার</p>
+            <p class="text-[10px] text-green-400"><i class="fas fa-circle text-[8px]"></i> একটিভ</p>
+        </div>
+    </div>
+
+    <!-- Video Area -->
+    <div class="my-4 flex-grow flex flex-col items-center justify-center bg-black rounded-2xl overflow-hidden relative border border-gray-800 h-[420px]">
+        <!-- Video Player (Reel) -->
+        <video id="reelVideo" class="w-full h-full object-cover" loop playsinline>
+            <source src="https://assets.mixkit.co/videos/preview/mixkit-young-woman-scrolling-on-her-phone-41132-large.mp4" type="video/mp4">
+        </video>
+
+        <!-- Video Overlay Controls -->
+        <div class="absolute inset-0 flex flex-col justify-between p-4 bg-gradient-to-t from-black/80 via-transparent to-black/40">
+            <div class="flex justify-between">
+                <span class="bg-red-600 text-xs font-bold px-3 py-1 rounded-full animate-pulse">LIVE REEL</span>
+                <span id="timer" class="bg-gray-900/80 text-xs px-3 py-1 rounded-full text-yellow-400 font-mono"><i class="far fa-clock"></i> 15s</span>
+            </div>
+            
+            <div class="flex justify-between items-end">
+                <div>
+                    <h3 class="text-sm font-bold">@reels_earn_video</h3>
+                    <p class="text-xs text-gray-300">ভিডিওটি ১৫ সেকেন্ড দেখুন এবং কয়েন আয় করুন!</p>
+                </div>
+                <button id="playBtn" class="bg-yellow-500 hover:bg-yellow-600 text-black font-bold p-3 rounded-full text-xl shadow-lg">
+                    <i id="playIcon" class="fas fa-play"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation / Bottom Menu -->
+    <div class="grid grid-cols-3 gap-2 bg-gray-900 p-2 rounded-2xl border border-gray-800">
+        <button onclick="switchTab('watch')" class="flex flex-col items-center py-2 text-yellow-400">
+            <i class="fas fa-play-circle text-lg"></i>
+            <span class="text-[11px] mt-1">রিলস দেখুন</span>
+        </button>
+        <button onclick="alert('রেফারাল কোড: share_link')" class="flex flex-col items-center py-2 text-gray-400 hover:text-white">
+            <i class="fas fa-users text-lg"></i>
+            <span class="text-[11px] mt-1">রেফার করুন</span>
+        </button>
+        <button onclick="alert('নূন্যতম উইথড্র: ৫০০ কয়েন')" class="flex flex-col items-center py-2 text-gray-400 hover:text-white">
+            <i class="fas fa-wallet text-lg"></i>
+            <span class="text-[11px] mt-1">টাকা তুলুন</span>
+        </button>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+
+        // User info from Telegram
+        const user = tg.initDataUnsafe?.user;
+        if (user) {
+            document.getElementById('username').innerText = user.first_name || "ইউজার";
+        }
+
+        let coins = parseInt(localStorage.getItem('coins') || '0');
+        document.getElementById('balance').innerText = coins;
+
+        const video = document.getElementById('reelVideo');
+        const playBtn = document.getElementById('playBtn');
+        const playIcon = document.getElementById('playIcon');
+        const timerText = document.getElementById('timer');
+
+        let watchTime = 15;
+        let timerInterval;
+        let watched = false;
+
+        playBtn.addEventListener('click', () => {
+            if (video.paused) {
+                video.play();
+                playIcon.className = "fas fa-pause";
+                startTimer();
+            } else {
+                video.pause();
+                playIcon.className = "fas fa-play";
+                clearInterval(timerInterval);
+            }
+        });
+
+        function startTimer() {
+            if (watched) return;
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (watchTime > 0) {
+                    watchTime--;
+                    timerText.innerHTML = `<i class="far fa-clock"></i> ${watchTime}s`;
+                } else {
+                    clearInterval(timerInterval);
+                    watched = true;
+                    coins += 10; // ১৫ সেকেন্ড দেখলে ১০ কয়েন যোগ হবে
+                    localStorage.setItem('coins', coins);
+                    document.getElementById('balance').innerText = coins;
+                    timerText.innerHTML = `<i class="fas fa-check-circle text-green-400"></i> +10 Coins`;
+                    tg.HapticFeedback.notificationOccurred('success');
+                    alert("অভিনন্দন! আপনি ১০ কয়েন পেয়েছেন।");
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+  </html>
